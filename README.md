@@ -204,7 +204,7 @@ O programa está a correr fora da tua sessão do Windows (como serviço ou por S
 Liga a câmara na página **antes** de escolheres a "OBS Virtual Camera" na app.
 
 **Tenho uma ideia ou uma pergunta.**
-Vai às [Discussions](https://github.com/KCUuLAB/.github/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
+Vai às [Discussions](https://github.com/orgs/KCUuLAB/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
 
 ## Mais do KCU Lab
 
