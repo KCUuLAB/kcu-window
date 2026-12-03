@@ -1,5 +1,9 @@
 # KCU Window
 
+<p align="center">
+  <img src=".github/capa.png" alt="kcu-window" width="820">
+</p>
+
 [![Verificar](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml)
 
 > **Isto é uma ideia, não um produto.** É a forma como nós abrimos as apps do nosso PC no telemóvel. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
