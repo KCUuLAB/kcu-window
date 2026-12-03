@@ -1,6 +1,6 @@
 # KCU Window
 
-[![Verificar](https://github.com/KCUServices/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUServices/kcu-window/actions/workflows/verificar.yml)
+[![Verificar](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml)
 
 > **Isto é uma ideia, não um produto.** É a forma como nós abrimos as apps do nosso PC no telemóvel. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
 >
@@ -47,7 +47,7 @@ Cada página mostra **uma** app. Fechas o separador e a app fecha sozinha passad
 
 ## Como o usamos
 
-Na nossa [página inicial](https://github.com/KCUServices/kcu-stack/blob/main/docs/apps.md) há um grupo "Apps do PC" com um cartão por app. Um toque no telemóvel e a app abre no PC de trabalho e aparece no ecrã do telemóvel.
+Na nossa [página inicial](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) há um grupo "Apps do PC" com um cartão por app. Um toque no telemóvel e a app abre no PC de trabalho e aparece no ecrã do telemóvel.
 
 ```mermaid
 flowchart LR
@@ -86,12 +86,12 @@ flowchart LR
 
 ## Instalar
 
-**O mais fácil:** descarrega o `.exe` pronto na [última versão](https://github.com/KCUServices/kcu-window/releases/latest), extrai o zip e segue o `LEIA-ME.txt`. O `.exe` não está assinado, por isso o Windows SmartScreen pode avisar: *Mais informações* → *Executar mesmo assim*.
+**O mais fácil:** descarrega o `.exe` pronto na [última versão](https://github.com/KCUuLAB/kcu-window/releases/latest), extrai o zip e segue o `LEIA-ME.txt`. O `.exe` não está assinado, por isso o Windows SmartScreen pode avisar: *Mais informações* → *Executar mesmo assim*.
 
 **Ou compila tu.** O programa chama-se `kcu-janelas.exe` (o nome original, em português).
 
 ```powershell
-git clone https://github.com/KCUServices/kcu-window
+git clone https://github.com/KCUuLAB/kcu-window
 cd kcu-window
 cargo build --release
 ```
@@ -204,16 +204,16 @@ O programa está a correr fora da tua sessão do Windows (como serviço ou por S
 Liga a câmara na página **antes** de escolheres a "OBS Virtual Camera" na app.
 
 **Tenho uma ideia ou uma pergunta.**
-Vai às [Discussions](https://github.com/orgs/KCUServices/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
+Vai às [Discussions](https://github.com/KCUuLAB/.github/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
 
-## Mais da KCU Services
+## Mais do KCU Lab
 
-Outros projetos e produtos em [github.com/KCUServices](https://github.com/KCUServices).
+Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os vídeos no [YouTube](https://www.youtube.com/@KCUuLab).
 
 ## Licença
 
-[PolyForm Noncommercial 1.0.0](LICENSE): podes usar, estudar, alterar e partilhar **para uso pessoal e sem fins comerciais**. Vender, revender ou usar isto num negócio precisa de autorização: fala connosco no Instagram [@kcu.services](https://www.instagram.com/kcu.services).
+[PolyForm Noncommercial 1.0.0](LICENSE): podes usar, estudar, alterar e partilhar **para uso pessoal e sem fins comerciais**. Vender, revender ou usar isto num negócio precisa de autorização: fala connosco no Instagram [@kcuu.lab](https://www.instagram.com/kcuu.lab).
 
-*Free for personal, noncommercial use. Selling or commercial use requires permission from KCU Services.*
+*Free for personal, noncommercial use. Selling or commercial use requires permission from KCU Lab.*
 
-**Marca e imagens:** o nome KCU, os logótipos e as imagens dos produtos são da KCU Services, com todos os direitos reservados. A licença cobre só o código e a documentação. Ver [MARCA.md](MARCA.md).
+**Marca e imagens:** o nome KCU, os logótipos e as imagens dos produtos são do KCU Lab, com todos os direitos reservados. A licença cobre só o código e a documentação. Ver [MARCA.md](MARCA.md).

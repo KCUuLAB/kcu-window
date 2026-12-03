@@ -2,6 +2,10 @@
 
 Cada versão fica ligada ao episódio em que foi feita. As ideias da comunidade levam o nome de quem as deu.
 
+## Mudança de casa: 2026-12-03
+
+- O repositório passou da KCU Services para o **KCU Lab** ([github.com/KCUuLAB](https://github.com/KCUuLAB)), onde ficam as ferramentas grátis que aparecem nos vídeos. Os links antigos continuam a funcionar. Se já o tinhas clonado: `git remote set-url origin https://github.com/KCUuLAB/kcu-window`.
+
 ## [v0.2.0] Pedidos de administrador à distância: 2026-11-28
 
 - **Novo:** no ecrã inteiro (`/?app=ecra`) passas a ver os pedidos de administrador do Windows (UAC), o ecrã de bloqueio e o Ctrl+Alt+Del, e podes aceitá-los ou recusá-los com o rato e o teclado. Até agora a página ficava parada, porque o Windows mostra estes ecrãs num ambiente à parte onde só a conta SYSTEM entra. É opcional: precisa de uma segunda tarefa agendada (ver o README, *Pedidos de administrador*).
