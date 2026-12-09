@@ -117,6 +117,14 @@ flowchart LR
 - **Ficheiros.** Arrasta ficheiros para cima da página (ou usa o botão Ficheiros → Enviar) e ficam nas Transferências do PC. No mesmo painel aparecem os ficheiros das Transferências e do Ambiente de trabalho do PC; toca num para o descarregar. A chave vai num cabeçalho, e cada descarga usa uma senha de uso único que dura 2 minutos.
 - **Câmara do aparelho na app.** Com o [OBS Studio](https://obsproject.com) instalado no PC (não precisa de estar aberto), o botão da câmara manda a câmara do telemóvel/portátil para a "OBS Virtual Camera": na app (Chrome, Teams, Zoom, Discord…) escolhe essa webcam. Liga a câmara na página **antes** de a escolher na app. Toca na pré-visualização para trocar entre a câmara da frente e a de trás. `"camara": false` na config esconde o botão.
 - **Página personalizável.** A página mostra o ícone real da app e um contador de FPS. Há um painel lateral para mudar a cor, o fundo, o ajuste da janela e a qualidade. As escolhas ficam guardadas em cada aparelho.
+- **Pedidos para um painel de PCs.** Sem página, para outro programa (nós usamos o nosso painel de PCs da casa). Todos pedem a chave no cabeçalho `x-chave` e um endereço em `permitidos`:
+  - `GET /miniatura?w=480`: imagem JPEG do monitor principal, tirada na hora (160 a 1920 px de largura).
+  - `GET /estado`: CPU, memória, tempo ligado, disco C:, placa gráfica NVIDIA (temperatura e uso, pelo `nvidia-smi`) e a placa de rede por onde vai a internet (tipo, velocidade e tráfego).
+  - `POST /desligar` e `POST /reiniciar` (daqui a 30 s), `POST /cancelar-desligar`, `POST /suspender` e `POST /bloquear`.
+  - `GET /processos`: os programas da tua sessão que mais gastam CPU e memória, juntos por nome.
+  - `POST /terminar` (`{"nome": "...", "forcar": false}`): fecha um programa, primeiro com calma (como o X da janela) ou à força. Os processos do Windows, da segurança e o próprio KCU Window nunca aparecem nem fecham.
+  - `POST /limpar`: apaga os ficheiros temporários com mais de 3 dias (Temp do utilizador e do Windows), sem nunca seguir atalhos de pasta.
+  - `/terminar` e `/limpar` só aceitam pedidos vindos dos endereços em `limpar_de`. Com a variável de ambiente `KCU_JANELAS_ENSAIO=1`, os pedidos que desligam, fecham ou apagam só ficam escritos no registo (para testes).
 
 <div align="right">
 
@@ -221,6 +229,7 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 | `ffmpeg` | Opcional: caminho do `ffmpeg.exe` com NVENC. Sem ele, o vídeo vai em JPEG. |
 | `apps.<id>.processo` | Nome do processo (`Obsidian.exe`) ou caminho completo, para distinguir programas com o mesmo nome. |
 | `apps.<id>.fechar` | `false` para nunca fechar a app ao sair da página (por exemplo, apps com terminais a trabalhar). |
+| `limpar_de` | Opcional: endereços que podem pedir `/terminar` e `/limpar` (por exemplo, só o servidor do teu painel). Vazio = ninguém. |
 
 A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JANELAS_CONFIG`. O registo (`kcu-janelas.log`) e os ícones (`kcu-janelas-icones\<id>.png`) ficam na mesma pasta da config.
 
@@ -235,6 +244,7 @@ A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JAN
 - Só escuta em `127.0.0.1`. Quem chega de fora passa pelo teu proxy HTTPS, tem de estar em `permitidos` e tem de saber a `chave`.
 - Quem entra controla a app como se estivesse sentado ao PC. Usa uma chave forte e não abras isto à internet aberta: prefere uma rede privada como o Tailscale.
 - Com os [pedidos de administrador](#pedidos-de-administrador-uac) ligados, quem tem a chave também aceita pedidos de administrador e escreve no ecrã de bloqueio, como no Chrome Remote Desktop com o PIN. O ajudante SYSTEM só escuta em `127.0.0.1` e só atua enquanto o ambiente seguro está aberto.
+- Quem tem a chave também pode desligar, reiniciar, suspender ou bloquear o PC pelos pedidos do painel. Fechar programas e apagar temporários exige ainda um endereço em `limpar_de`.
 
 <div align="right">
 

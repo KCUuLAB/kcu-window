@@ -2,6 +2,10 @@
 
 Cada versão fica ligada ao episódio em que foi feita. As ideias da comunidade levam o nome de quem as deu.
 
+## Por lançar
+
+- **Novo:** pedidos para um painel de PCs, sem página: imagem pequena do ecrã (`/miniatura`), estado do PC com CPU, memória, disco, placa gráfica e rede (`/estado`), desligar, reiniciar, suspender e bloquear, a lista dos programas que mais gastam (`/processos`), fechar um programa (`/terminar`) e apagar temporários antigos (`/limpar`). Todos pedem a chave; fechar programas e apagar temporários só aceitam os endereços em `limpar_de`. Ver o README, *O que faz*.
+
 ## Mudança de casa: 2026-12-03
 
 - O repositório passou da KCU Services para o **KCU Lab** ([github.com/KCUuLAB](https://github.com/KCUuLAB)), onde ficam as ferramentas grátis que aparecem nos vídeos. Os links antigos continuam a funcionar. Se já o tinhas clonado: `git remote set-url origin https://github.com/KCUuLAB/kcu-window`.
