@@ -202,6 +202,8 @@ async fn main() {
         .route("/suspender", post(suspender))
         .route("/bloquear", post(bloquear))
         .route("/limpar", post(limpar))
+        .route("/processos", get(processos))
+        .route("/terminar", post(terminar))
         .route("/estado", get(estado_pc))
         .with_state(estado);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta ocupada");
@@ -796,6 +798,179 @@ fn limpar_pasta(dir: &std::path::Path, corte: std::time::SystemTime, ensaio: boo
             }
         }
     }
+}
+
+// ---------------------------------------------------------------- processos pesados (Painel dos PCs, 08/12)
+// Conselho 20261208-013105: so programas desta sessao (do utilizador), nunca os protegidos; fechar e com calma
+// (WM_CLOSE as janelas) e o resultado real volta ao painel; forcar (TerminateProcess) so com pedido proprio.
+
+/// Programas que o painel nunca mostra nem fecha (minusculas, sem .exe): o Windows, a seguranca e as ligacoes do painel.
+const PROTEGIDOS: &[&str] = &[
+    "system", "idle", "registry", "memory compression", "smss", "csrss", "wininit", "winlogon", "services", "lsass",
+    "lsaiso", "lsm", "svchost", "dwm", "explorer", "fontdrvhost", "sihost", "ctfmon", "conhost", "taskhostw",
+    "runtimebroker", "searchhost", "searchindexer", "startmenuexperiencehost", "shellexperiencehost", "textinputhost",
+    "applicationframehost", "securityhealthservice", "securityhealthsystray", "msmpeng", "nissrv", "mpdefendercoreservice",
+    "smartscreen", "spoolsv", "audiodg", "wudfhost", "dllhost", "sppsvc", "userinit", "logonui", "consent", "dashost",
+    "wlanext", "kcu-janelas", "sshd", "tailscaled", "tailscale-ipn", "tailscale", "ffmpeg", "taskmgr",
+];
+
+fn nome_base(n: &str) -> String {
+    let l = n.to_lowercase();
+    l.strip_suffix(".exe").unwrap_or(&l).to_string()
+}
+
+fn protegido(n: &str) -> bool {
+    PROTEGIDOS.contains(&nome_base(n).as_str())
+}
+
+/// (pid, nome) dos processos da mesma sessao do Windows que o KCU Janelas (a do utilizador), sem os protegidos.
+fn processos_da_sessao() -> Vec<(u32, String)> {
+    use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
+    let mut v = Vec::new();
+    unsafe {
+        let mut minha = 0u32;
+        if ProcessIdToSessionId(std::process::id(), &mut minha).is_err() || minha == 0 {
+            return v;
+        }
+        let Ok(s) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else { return v };
+        let mut pe = PROCESSENTRY32W { dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32, ..Default::default() };
+        if Process32FirstW(s, &mut pe).is_ok() {
+            loop {
+                let n = String::from_utf16_lossy(&pe.szExeFile[..pe.szExeFile.iter().position(|&c| c == 0).unwrap_or(0)]);
+                let mut sessao = u32::MAX;
+                if ProcessIdToSessionId(pe.th32ProcessID, &mut sessao).is_ok() && sessao == minha && !protegido(&n) {
+                    v.push((pe.th32ProcessID, n));
+                }
+                if Process32NextW(s, &mut pe).is_err() {
+                    break;
+                }
+            }
+        }
+        let _ = CloseHandle(s);
+    }
+    v
+}
+
+/// (tempo de CPU em unidades de 100 ns, memoria em uso em bytes) de um processo.
+fn uso_de(pid: u32) -> Option<(u64, u64)> {
+    use windows::Win32::Foundation::FILETIME;
+    use windows::Win32::System::ProcessStatus::{K32GetProcessMemoryInfo, PROCESS_MEMORY_COUNTERS};
+    use windows::Win32::System::Threading::*;
+    unsafe {
+        let h = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, pid).ok()?;
+        let (mut c, mut x, mut k, mut u) = (FILETIME::default(), FILETIME::default(), FILETIME::default(), FILETIME::default());
+        let t = GetProcessTimes(h, &mut c, &mut x, &mut k, &mut u).ok().map(|_| {
+            let n = |f: FILETIME| ((f.dwHighDateTime as u64) << 32) | f.dwLowDateTime as u64;
+            n(k) + n(u)
+        });
+        let mut m = PROCESS_MEMORY_COUNTERS { cb: std::mem::size_of::<PROCESS_MEMORY_COUNTERS>() as u32, ..Default::default() };
+        let mem = if K32GetProcessMemoryInfo(h, &mut m, m.cb).as_bool() { m.WorkingSetSize as u64 } else { 0 };
+        let _ = CloseHandle(h);
+        Some((t?, mem))
+    }
+}
+
+/// Os programas que mais gastam, juntos por nome (os 30 «chrome» sao uma linha): CPU em % do PC inteiro, medido
+/// durante 1 s, e memoria aproximada (a partilhada pode contar mais de uma vez). Ate 8 linhas: os 5 de mais CPU e
+/// os 5 de mais memoria.
+fn lista_processos() -> serde_json::Value {
+    let ncpu = std::thread::available_parallelism().map(|n| n.get()).unwrap_or(1) as f64;
+    let antes: HashMap<u32, (String, u64)> =
+        processos_da_sessao().into_iter().filter_map(|(p, n)| uso_de(p).map(|u| (p, (n, u.0)))).collect();
+    let t0 = Instant::now();
+    std::thread::sleep(Duration::from_millis(1000));
+    let dt = t0.elapsed().as_nanos() as f64 / 100.0; // em unidades de 100 ns
+    let mut grupos: HashMap<String, (String, f64, u64, u32)> = HashMap::new(); // nome base -> (nome, cpu, mem, n)
+    for (pid, (nome, cpu0)) in antes {
+        let Some((cpu1, mem)) = uso_de(pid) else { continue };
+        let g = grupos.entry(nome_base(&nome)).or_insert_with(|| (nome.trim_end_matches(".exe").trim_end_matches(".EXE").to_string(), 0.0, 0, 0));
+        g.1 += cpu1.saturating_sub(cpu0) as f64 / dt / ncpu * 100.0;
+        g.2 += mem;
+        g.3 += 1;
+    }
+    let mut v: Vec<(String, f64, u64, u32)> = grupos.into_values().collect();
+    v.sort_by(|a, b| b.1.total_cmp(&a.1));
+    let mut escolhidos: Vec<(String, f64, u64, u32)> = v.iter().take(5).cloned().collect();
+    v.sort_by(|a, b| b.2.cmp(&a.2));
+    for p in v.into_iter().take(5) {
+        if !escolhidos.iter().any(|e| e.0 == p.0) {
+            escolhidos.push(p);
+        }
+    }
+    serde_json::json!({ "processos": escolhidos.iter().map(|(n, c, m, k)| serde_json::json!({
+        "nome": n, "cpu": (c.clamp(0.0, 100.0) * 10.0).round() / 10.0, "mem_mb": m / 1048576, "n": k })).collect::<Vec<_>>() })
+}
+
+async fn processos(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let v = tokio::task::spawn_blocking(lista_processos).await.unwrap_or_default();
+    let mut r = axum::Json(v).into_response();
+    r.headers_mut().insert("cache-control", "no-store".parse().unwrap());
+    r
+}
+
+#[derive(Deserialize)]
+struct Fechar {
+    nome: String,
+    #[serde(default)]
+    forcar: bool,
+}
+
+/// Fecha um programa (todos os processos com esse nome nesta sessao). Normal: pede as janelas para fechar (como o X) e
+/// espera ate 3 s; forcar: TerminateProcess. Devolve quantos havia e quantos restam. So com a chave E vindo de um
+/// endereco em "limpar_de" (o servidor do painel). KCU_JANELAS_ENSAIO=1 so conta.
+async fn terminar(State(e): State<Arc<Estado>>, h: HeaderMap, axum::Json(f): axum::Json<Fechar>) -> Response {
+    let ip = ip_de(&h);
+    if !chave_ok(&e, &h) || !e.cfg.limpar_de.iter().any(|x| x == &ip) {
+        nota(&format!("403 terminar {ip}"));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    if f.nome.is_empty() || f.nome.len() > 100 || f.nome.contains(['\\', '/', ':']) || protegido(&f.nome) {
+        nota(&format!("terminar recusado ({}) pedido por {ip}", f.nome));
+        return (StatusCode::BAD_REQUEST, "programa protegido ou nome invalido").into_response();
+    }
+    let ensaio = std::env::var("KCU_JANELAS_ENSAIO").as_deref() == Ok("1");
+    let alvo = nome_base(&f.nome);
+    let forcar = f.forcar;
+    let (havia, restam) = tokio::task::spawn_blocking(move || {
+        let pids = || processos_da_sessao().into_iter().filter(|(_, n)| nome_base(n) == alvo).map(|(p, _)| p).collect::<Vec<u32>>();
+        let antes = pids();
+        if antes.is_empty() || ensaio {
+            return (antes.len(), antes.len());
+        }
+        if forcar {
+            use windows::Win32::System::Threading::{OpenProcess, TerminateProcess, PROCESS_TERMINATE};
+            for p in &antes {
+                unsafe {
+                    if let Ok(hp) = OpenProcess(PROCESS_TERMINATE, false, *p) {
+                        let _ = TerminateProcess(hp, 1);
+                        let _ = CloseHandle(hp);
+                    }
+                }
+            }
+        } else {
+            for j in janelas_de_pids(antes.clone()) {
+                fechar_janela(j);
+            }
+        }
+        let fim = Instant::now() + Duration::from_secs(3);
+        let mut agora = pids();
+        while !agora.is_empty() && Instant::now() < fim {
+            std::thread::sleep(Duration::from_millis(250));
+            agora = pids().into_iter().filter(|p| antes.contains(p)).collect();
+        }
+        (antes.len(), agora.len())
+    })
+    .await
+    .unwrap_or((0, 0));
+    nota(&format!("terminar {} ({}) pedido por {ip}: {havia} processos, restam {restam}{}", f.nome,
+                  if forcar { "forcado" } else { "normal" }, if ensaio { " (ensaio)" } else { "" }));
+    if havia == 0 {
+        return (StatusCode::NOT_FOUND, "esse programa nao esta aberto").into_response();
+    }
+    axum::Json(serde_json::json!({ "havia": havia, "restam": restam, "forcado": forcar, "ensaio": ensaio })).into_response()
 }
 
 /// Bloqueia o ecra (a sessao continua; desbloqueia-se no PC ou pelo controlo remoto).
