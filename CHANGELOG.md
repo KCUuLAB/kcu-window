@@ -2,7 +2,7 @@
 
 Cada versão fica ligada ao episódio em que foi feita. As ideias da comunidade levam o nome de quem as deu.
 
-## Por lançar
+## [v0.3.0] Pedidos para um painel de PCs: 2026-12-09
 
 - **Novo:** pedidos para um painel de PCs, sem página: imagem pequena do ecrã (`/miniatura`), estado do PC com CPU, memória, disco, placa gráfica e rede (`/estado`), desligar, reiniciar, suspender e bloquear, a lista dos programas que mais gastam (`/processos`), fechar um programa (`/terminar`) e apagar temporários antigos (`/limpar`). Todos pedem a chave; fechar programas e apagar temporários só aceitam os endereços em `limpar_de`. Ver o README, *O que faz*.
 
