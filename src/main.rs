@@ -192,6 +192,9 @@ async fn main() {
         .route("/lista", get(lista))
         .route("/pedir", post(pedir))
         .route("/descarregar", get(descarregar))
+        .route("/miniatura", get(miniatura))
+        .route("/desligar", post(desligar))
+        .route("/cancelar-desligar", post(cancelar_desligar))
         .with_state(estado);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta ocupada");
     nota(&format!("a escutar em 127.0.0.1:{porta}"));
@@ -562,6 +565,70 @@ async fn sair(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q>) ->
         }
     });
     StatusCode::NO_CONTENT.into_response()
+}
+
+// ---------------------------------------------------------------- painel dos PCs (07/12)
+// O Painel dos PCs (servidor da casa) pede uma imagem pequena do ecra e pode desligar o PC.
+// Mesma regra dos ficheiros (chave_ok): aparelho autorizado + chave no cabecalho x-chave.
+
+/// JPEG pequeno (480 px de largura por defeito, ?w= ate 1280) do monitor principal, tirado na hora.
+async fn miniatura(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q>) -> Response {
+    if !chave_ok(&e, &h) {
+        nota(&format!("403 miniatura {}", ip_de(&h)));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let largura = q.w.unwrap_or(480).clamp(160, 1280);
+    let feito = tokio::task::spawn_blocking(move || {
+        let (w, hh, px) = capturar_ecra()?;
+        let (w, hh, px) = reduzir(w, hh, px, largura);
+        let mut out = Vec::new();
+        jpeg_encoder::Encoder::new(&mut out, 60).encode(&px, w as u16, hh as u16, jpeg_encoder::ColorType::Bgra).ok()?;
+        Some(out)
+    })
+    .await
+    .ok()
+    .flatten();
+    match feito {
+        Some(b) => {
+            let mut r = b.into_response();
+            r.headers_mut().insert("content-type", "image/jpeg".parse().unwrap());
+            r.headers_mut().insert("cache-control", "no-store".parse().unwrap());
+            r
+        }
+        // ecra bloqueado/seguro ou sem sessao: o painel mostra "sem imagem"
+        None => StatusCode::SERVICE_UNAVAILABLE.into_response(),
+    }
+}
+
+/// KCU_JANELAS_ENSAIO=1 troca os comandos de energia por uma nota no registo (testes).
+fn energia(args: &[&str], o_que: &str, ip: &str) -> Response {
+    use std::os::windows::process::CommandExt;
+    if std::env::var("KCU_JANELAS_ENSAIO").as_deref() == Ok("1") {
+        nota(&format!("ENSAIO {o_que} pedido por {ip}: shutdown {}", args.join(" ")));
+        return StatusCode::NO_CONTENT.into_response();
+    }
+    nota(&format!("{o_que} pedido por {ip}"));
+    match std::process::Command::new("shutdown").args(args).creation_flags(0x0800_0000).status() {
+        Ok(s) if s.success() => StatusCode::NO_CONTENT.into_response(),
+        Ok(s) => (StatusCode::CONFLICT, format!("shutdown terminou com {s}")).into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+    }
+}
+
+/// Desliga daqui a 30 s (da para cancelar com /cancelar-desligar ou no proprio PC).
+async fn desligar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        nota(&format!("403 desligar {}", ip_de(&h)));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    energia(&["/s", "/t", "30", "/c", "Pedido pelo Painel dos PCs. Desliga daqui a 30 segundos."], "desligar", &ip_de(&h))
+}
+
+async fn cancelar_desligar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    energia(&["/a"], "cancelar desligar", &ip_de(&h))
 }
 
 // ---------------------------------------------------------------- ficheiros
