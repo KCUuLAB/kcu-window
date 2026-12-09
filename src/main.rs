@@ -195,6 +195,7 @@ async fn main() {
         .route("/miniatura", get(miniatura))
         .route("/desligar", post(desligar))
         .route("/cancelar-desligar", post(cancelar_desligar))
+        .route("/estado", get(estado_pc))
         .with_state(estado);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta ocupada");
     nota(&format!("a escutar em 127.0.0.1:{porta}"));
@@ -598,6 +599,44 @@ async fn miniatura(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q
         // ecra bloqueado/seguro ou sem sessao: o painel mostra "sem imagem"
         None => StatusCode::SERVICE_UNAVAILABLE.into_response(),
     }
+}
+
+/// CPU e memoria em %, e ha quantos segundos o Windows esta ligado (para o Painel dos PCs).
+async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let v = tokio::task::spawn_blocking(|| unsafe {
+        use windows::Win32::Foundation::FILETIME;
+        use windows::Win32::System::SystemInformation::{GetTickCount64, GlobalMemoryStatusEx, MEMORYSTATUSEX};
+        use windows::Win32::System::Threading::GetSystemTimes;
+        fn n(f: FILETIME) -> u64 {
+            ((f.dwHighDateTime as u64) << 32) | f.dwLowDateTime as u64
+        }
+        let amostra = || {
+            let (mut i, mut k, mut u) = (FILETIME::default(), FILETIME::default(), FILETIME::default());
+            let _ = GetSystemTimes(Some(&mut i), Some(&mut k), Some(&mut u));
+            (n(i), n(k) + n(u)) // o tempo do nucleo ja inclui o parado
+        };
+        let (i0, t0) = amostra();
+        std::thread::sleep(Duration::from_millis(400));
+        let (i1, t1) = amostra();
+        let total = t1.saturating_sub(t0).max(1);
+        let cpu = 100.0 * (1.0 - i1.saturating_sub(i0) as f64 / total as f64);
+        let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
+        let _ = GlobalMemoryStatusEx(&mut m);
+        serde_json::json!({
+            "cpu": (cpu.clamp(0.0, 100.0) * 10.0).round() / 10.0,
+            "memoria": m.dwMemoryLoad,
+            "memoria_total_gb": (m.ullTotalPhys as f64 / 1073741824.0 * 10.0).round() / 10.0,
+            "ligado_s": GetTickCount64() / 1000,
+        })
+    })
+    .await
+    .unwrap_or_default();
+    let mut r = axum::Json(v).into_response();
+    r.headers_mut().insert("cache-control", "no-store".parse().unwrap());
+    r
 }
 
 /// KCU_JANELAS_ENSAIO=1 troca os comandos de energia por uma nota no registo (testes).
