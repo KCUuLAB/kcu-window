@@ -195,6 +195,9 @@ async fn main() {
         .route("/miniatura", get(miniatura))
         .route("/desligar", post(desligar))
         .route("/cancelar-desligar", post(cancelar_desligar))
+        .route("/reiniciar", post(reiniciar))
+        .route("/suspender", post(suspender))
+        .route("/bloquear", post(bloquear))
         .route("/estado", get(estado_pc))
         .with_state(estado);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta ocupada");
@@ -572,18 +575,20 @@ async fn sair(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q>) ->
 // O Painel dos PCs (servidor da casa) pede uma imagem pequena do ecra e pode desligar o PC.
 // Mesma regra dos ficheiros (chave_ok): aparelho autorizado + chave no cabecalho x-chave.
 
-/// JPEG pequeno (480 px de largura por defeito, ?w= ate 1280) do monitor principal, tirado na hora.
+/// JPEG (480 px de largura por defeito, ?w= ate 1920) do monitor principal, tirado na hora.
+/// A partir de 1280 px (vista grande do painel) a qualidade sobe de 60 para 85.
 async fn miniatura(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q>) -> Response {
     if !chave_ok(&e, &h) {
         nota(&format!("403 miniatura {}", ip_de(&h)));
         return StatusCode::FORBIDDEN.into_response();
     }
-    let largura = q.w.unwrap_or(480).clamp(160, 1280);
+    let largura = q.w.unwrap_or(480).clamp(160, 1920);
+    let qualidade = if largura >= 1280 { 85 } else { 60 };
     let feito = tokio::task::spawn_blocking(move || {
         let (w, hh, px) = capturar_ecra()?;
         let (w, hh, px) = reduzir(w, hh, px, largura);
         let mut out = Vec::new();
-        jpeg_encoder::Encoder::new(&mut out, 60).encode(&px, w as u16, hh as u16, jpeg_encoder::ColorType::Bgra).ok()?;
+        jpeg_encoder::Encoder::new(&mut out, qualidade).encode(&px, w as u16, hh as u16, jpeg_encoder::ColorType::Bgra).ok()?;
         Some(out)
     })
     .await
@@ -625,7 +630,16 @@ async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
         let cpu = 100.0 * (1.0 - i1.saturating_sub(i0) as f64 / total as f64);
         let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
         let _ = GlobalMemoryStatusEx(&mut m);
+        // disco do sistema (C:): % usado e GB livres
+        let (mut livre, mut total) = (0u64, 0u64);
+        let raiz: Vec<u16> = "C:\\\0".encode_utf16().collect();
+        let _ = windows::Win32::Storage::FileSystem::GetDiskFreeSpaceExW(
+            windows::core::PCWSTR(raiz.as_ptr()), None, Some(&mut total), Some(&mut livre));
+        let disco = if total > 0 { serde_json::json!({ "usado": (100.0 * (1.0 - livre as f64 / total as f64)).round(),
+            "livre_gb": (livre as f64 / 1073741824.0).round(), "total_gb": (total as f64 / 1073741824.0).round() }) } else { serde_json::Value::Null };
         serde_json::json!({
+            "disco": disco,
+            "gpu": gpu(),
             "cpu": (cpu.clamp(0.0, 100.0) * 10.0).round() / 10.0,
             "memoria": m.dwMemoryLoad,
             "memoria_total_gb": (m.ullTotalPhys as f64 / 1073741824.0 * 10.0).round() / 10.0,
@@ -637,6 +651,32 @@ async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
     let mut r = axum::Json(v).into_response();
     r.headers_mut().insert("cache-control", "no-store".parse().unwrap());
     r
+}
+
+/// Placa grafica NVIDIA (temperatura em graus e uso em %) pelo nvidia-smi; guardado 15 s. null sem NVIDIA.
+fn gpu() -> serde_json::Value {
+    use std::os::windows::process::CommandExt;
+    static G: std::sync::LazyLock<Mutex<(Option<Instant>, serde_json::Value)>> = std::sync::LazyLock::new(|| Mutex::new((None, serde_json::Value::Null)));
+    let mut g = G.lock().unwrap();
+    if let Some(t) = g.0 {
+        if t.elapsed() < Duration::from_secs(15) {
+            return g.1.clone();
+        }
+    }
+    let v = std::process::Command::new("nvidia-smi")
+        .args(["--query-gpu=temperature.gpu,utilization.gpu", "--format=csv,noheader,nounits"])
+        .creation_flags(0x0800_0000)
+        .output()
+        .ok()
+        .filter(|o| o.status.success())
+        .and_then(|o| {
+            let t = String::from_utf8_lossy(&o.stdout);
+            let mut p = t.lines().next()?.split(',').map(|x| x.trim().parse::<f64>().ok());
+            Some(serde_json::json!({ "temp": p.next()??, "uso": p.next()?? }))
+        })
+        .unwrap_or(serde_json::Value::Null);
+    *g = (Some(Instant::now()), v.clone());
+    v
 }
 
 /// KCU_JANELAS_ENSAIO=1 troca os comandos de energia por uma nota no registo (testes).
@@ -661,6 +701,56 @@ async fn desligar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
         return StatusCode::FORBIDDEN.into_response();
     }
     energia(&["/s", "/t", "30", "/c", "Pedido pelo Painel dos PCs. Desliga daqui a 30 segundos."], "desligar", &ip_de(&h))
+}
+
+/// Reinicia daqui a 30 s (cancela-se como o desligar).
+async fn reiniciar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        nota(&format!("403 reiniciar {}", ip_de(&h)));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    energia(&["/r", "/t", "30", "/c", "Pedido pelo Painel dos PCs. Reinicia daqui a 30 segundos."], "reiniciar", &ip_de(&h))
+}
+
+/// Suspende ja (o Ligar do painel acorda-o pela rede nos PCs com cabo).
+async fn suspender(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    use std::os::windows::process::CommandExt;
+    if !chave_ok(&e, &h) {
+        nota(&format!("403 suspender {}", ip_de(&h)));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let ip = ip_de(&h);
+    if std::env::var("KCU_JANELAS_ENSAIO").as_deref() == Ok("1") {
+        nota(&format!("ENSAIO suspender pedido por {ip}"));
+        return StatusCode::NO_CONTENT.into_response();
+    }
+    nota(&format!("suspender pedido por {ip}"));
+    // daqui a 2 s, para a resposta chegar ao painel antes de o PC adormecer
+    let r = std::process::Command::new("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command",
+               "Start-Sleep 2; Add-Type -AssemblyName System.Windows.Forms; [System.Windows.Forms.Application]::SetSuspendState('Suspend', $false, $false)"])
+        .creation_flags(0x0800_0000)
+        .spawn();
+    match r {
+        Ok(_) => StatusCode::NO_CONTENT.into_response(),
+        Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+    }
+}
+
+/// Bloqueia o ecra (a sessao continua; desbloqueia-se no PC ou pelo controlo remoto).
+async fn bloquear(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    if !chave_ok(&e, &h) {
+        nota(&format!("403 bloquear {}", ip_de(&h)));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    nota(&format!("bloquear pedido por {}", ip_de(&h)));
+    if std::env::var("KCU_JANELAS_ENSAIO").as_deref() == Ok("1") {
+        return StatusCode::NO_CONTENT.into_response();
+    }
+    match unsafe { windows::Win32::System::Shutdown::LockWorkStation() } {
+        Ok(()) => StatusCode::NO_CONTENT.into_response(),
+        Err(err) => (StatusCode::CONFLICT, err.to_string()).into_response(),
+    }
 }
 
 async fn cancelar_desligar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
