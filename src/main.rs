@@ -587,7 +587,7 @@ async fn miniatura(State(e): State<Arc<Estado>>, h: HeaderMap, Query(q): Query<Q
         return StatusCode::FORBIDDEN.into_response();
     }
     let largura = q.w.unwrap_or(480).clamp(160, 1920);
-    let qualidade = if largura >= 1280 { 85 } else { 60 };
+    let qualidade = if largura >= 1280 { 85 } else if largura >= 800 { 80 } else { 65 }; // 07/12: cartoes do painel mais nitidos
     let feito = tokio::task::spawn_blocking(move || {
         let (w, hh, px) = capturar_ecra()?;
         let (w, hh, px) = reduzir(w, hh, px, largura);
