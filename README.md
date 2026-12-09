@@ -1,10 +1,35 @@
+<div align="center"><a name="readme-top"></a>
+
+<img src=".github/capa.png" alt="KCU Window" width="100%">
+
 # KCU Window
 
-<p align="center">
-  <img src=".github/capa.png" alt="kcu-window" width="820">
-</p>
+**Abre uma app do teu PC Windows no browser, do telemóvel ou de outro PC.**
 
-[![Verificar](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml)
+[▶️ YouTube](https://www.youtube.com/@KCUuLab) · [💬 Discord](https://discord.gg/PB48nVT9Ze) · [🎬 KCU Estúdio](https://whop.com/kcu-estudio-8e1c/) · [💡 Ideias](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)
+
+[![Verificar](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml) [![][licenca]](LICENSE) [![][commit]](https://github.com/KCUuLAB/kcu-window/commits) [![][discord]][discord-link] [![][youtube]][youtube-link] [![][instagram]][instagram-link]
+
+</div>
+
+<details>
+<summary><kbd>Índice</kbd></summary>
+
+- [Como funciona](#como-funciona)
+- [Como o usamos](#como-o-usamos)
+- [O que faz](#o-que-faz)
+- [Requisitos](#requisitos)
+- [Instalar](#instalar)
+- [Configuração (`kcu-janelas.json`)](#configuração-kcu-janelasjson)
+- [Segurança](#segurança)
+- [Notas](#notas)
+- [Episódios](#episódios)
+- [FAQ](#faq)
+- [Mais do KCU Lab](#mais-do-kcu-lab)
+- [💬 Comunidade](#-comunidade)
+- [Licença](#licença)
+
+</details>
 
 > **Isto é uma ideia, não um produto.** É a forma como nós abrimos as apps do nosso PC no telemóvel. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
 >
@@ -49,6 +74,12 @@ flowchart LR
 
 Cada página mostra **uma** app. Fechas o separador e a app fecha sozinha passados uns segundos.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Como o usamos
 
 Na nossa [página inicial](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) há um grupo "Apps do PC" com um cartão por app. Um toque no telemóvel e a app abre no PC de trabalho e aparece no ecrã do telemóvel.
@@ -69,6 +100,12 @@ flowchart LR
 - **[Obsidian](https://obsidian.md):** as notas.
 - **Ecrã do PC (`/?app=ecra`):** o monitor principal inteiro, quando é preciso mais do que uma app. Fica ao lado do [Chrome Remote Desktop](https://remotedesktop.google.com), que usamos só quando é mesmo preciso.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## O que faz
 
 - **Uma app por página.** Cada app tem o seu endereço (`/?app=obsidian`). Podes ter várias abertas ao mesmo tempo, e cada página mostra sempre a sua app, mesmo quando outra está à frente no PC.
@@ -81,12 +118,24 @@ flowchart LR
 - **Câmara do aparelho na app.** Com o [OBS Studio](https://obsproject.com) instalado no PC (não precisa de estar aberto), o botão da câmara manda a câmara do telemóvel/portátil para a "OBS Virtual Camera": na app (Chrome, Teams, Zoom, Discord…) escolhe essa webcam. Liga a câmara na página **antes** de a escolher na app. Toca na pré-visualização para trocar entre a câmara da frente e a de trás. `"camara": false` na config esconde o botão.
 - **Página personalizável.** A página mostra o ícone real da app e um contador de FPS. Há um painel lateral para mudar a cor, o fundo, o ajuste da janela e a qualidade. As escolhas ficam guardadas em cada aparelho.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Requisitos
 
 - Windows 10/11 (usa Windows Graphics Capture e `SendInput`).
 - [Rust](https://rustup.rs) para compilar.
 - Opcional: [ffmpeg](https://ffmpeg.org) com `h264_nvenc` (placa NVIDIA) para o vídeo H.264.
 - Um proxy HTTPS à frente, por exemplo o [Tailscale](https://tailscale.com) (`tailscale serve`). O programa só escuta em `127.0.0.1`.
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
 
 ## Instalar
 
@@ -138,6 +187,12 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 
 **Importante:** esta tarefa corre o `.exe` como SYSTEM, por isso a pasta dele só pode ser alterada por administradores (por exemplo `C:\Program Files\...`, ou retira a escrita aos utilizadores normais). Se uma conta normal puder trocar o `.exe`, passa a ter SYSTEM. Protege também o ficheiro da chave: quem a souber pode aprovar pedidos de administrador.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Configuração (`kcu-janelas.json`)
 
 ```json
@@ -169,16 +224,34 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 
 A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JANELAS_CONFIG`. O registo (`kcu-janelas.log`) e os ícones (`kcu-janelas-icones\<id>.png`) ficam na mesma pasta da config.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Segurança
 
 - Só escuta em `127.0.0.1`. Quem chega de fora passa pelo teu proxy HTTPS, tem de estar em `permitidos` e tem de saber a `chave`.
 - Quem entra controla a app como se estivesse sentado ao PC. Usa uma chave forte e não abras isto à internet aberta: prefere uma rede privada como o Tailscale.
 - Com os [pedidos de administrador](#pedidos-de-administrador-uac) ligados, quem tem a chave também aceita pedidos de administrador e escreve no ecrã de bloqueio, como no Chrome Remote Desktop com o PIN. O ajudante SYSTEM só escuta em `127.0.0.1` e só atua enquanto o ambiente seguro está aberto.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Notas
 
 - Apps feitas em Electron ou WebView2 arrancam com opções que as impedem de parar de desenhar quando ficam tapadas por outra janela.
 - O teclado e o rato chegam à app trazendo a janela dela para a frente. Com duas pessoas a usar apps diferentes ao mesmo tempo, as duas disputam a janela da frente.
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
 
 ## Episódios
 
@@ -189,6 +262,12 @@ A série no YouTube mostra a ferramenta a ser usada e melhorada sem cortes. Cada
 | 00 | *em breve* | [ep00](../../tree/ep00) | Primeira versão pública |
 
 O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md).
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
 
 ## FAQ
 
@@ -210,9 +289,35 @@ Liga a câmara na página **antes** de escolheres a "OBS Virtual Camera" na app.
 **Tenho uma ideia ou uma pergunta.**
 Vai às [Discussions](https://github.com/orgs/KCUuLAB/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
 
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
 ## Mais do KCU Lab
 
 Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os vídeos no [YouTube](https://www.youtube.com/@KCUuLab).
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
+## 💬 Comunidade
+
+| | |
+|---|---|
+| 💬 **[Discord do KCU Estúdio](https://discord.gg/PB48nVT9Ze)** | Conversa, tira dúvidas e pede ajuda privada por ticket. |
+| 💡 **[Ideias no GitHub](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)** | Propõe melhorias: as boas entram, com o teu nome. |
+| ▶️ **[KCU Lab no YouTube](https://www.youtube.com/@KCUuLab)** | Vídeos completos, do início ao fim, sem cortes. |
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
 
 ## Licença
 
@@ -221,3 +326,22 @@ Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os víd
 *Free for personal, noncommercial use. Selling or commercial use requires permission from KCU Lab.*
 
 **Marca e imagens:** o nome KCU, os logótipos e as imagens dos produtos são do KCU Lab, com todos os direitos reservados. A licença cobre só o código e a documentação. Ver [MARCA.md](MARCA.md).
+
+<div align="right">
+
+[![][voltar]](#readme-top)
+
+</div>
+
+
+[voltar]: https://img.shields.io/badge/VOLTAR_AO_TOPO-151515?style=flat-square&labelColor=black
+[discord]: https://img.shields.io/badge/Discord-comunidade-5865F2?style=flat-square&labelColor=black&logo=discord&logoColor=white
+[discord-link]: https://discord.gg/PB48nVT9Ze
+[instagram]: https://img.shields.io/badge/Instagram-kcuu.lab-E4405F?style=flat-square&labelColor=black&logo=instagram&logoColor=white
+[instagram-link]: https://www.instagram.com/kcuu.lab/
+[youtube]: https://img.shields.io/badge/YouTube-KCU_Lab-FF0000?style=flat-square&labelColor=black&logo=youtube&logoColor=white
+[youtube-link]: https://www.youtube.com/@KCUuLab
+[loja]: https://img.shields.io/badge/Loja-Whop-FA4616?style=flat-square&labelColor=black
+[loja-link]: https://whop.com/kcu-services/
+[licenca]: https://img.shields.io/badge/licença-PolyForm_NC_1.0-E2B04A?style=flat-square&labelColor=black
+[commit]: https://img.shields.io/github/last-commit/KCUuLAB/kcu-window?style=flat-square&labelColor=black&color=E2B04A&label=atualizado
