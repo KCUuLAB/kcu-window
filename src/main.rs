@@ -95,6 +95,9 @@ struct Config {
     /// /?app=ecra mostra o ecra inteiro (monitor principal); false para desligar
     #[serde(default = "sim")]
     ecra: bool,
+    /// enderecos (Tailscale) que podem pedir /limpar: so o servidor do Painel dos PCs; vazio = ninguem (07/12)
+    #[serde(default)]
+    limpar_de: Vec<String>,
 }
 
 /// id especial: o ecra inteiro do PC em vez de uma app
@@ -198,6 +201,7 @@ async fn main() {
         .route("/reiniciar", post(reiniciar))
         .route("/suspender", post(suspender))
         .route("/bloquear", post(bloquear))
+        .route("/limpar", post(limpar))
         .route("/estado", get(estado_pc))
         .with_state(estado);
     let l = tokio::net::TcpListener::bind(("127.0.0.1", porta)).await.expect("porta ocupada");
@@ -734,6 +738,63 @@ async fn suspender(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
     match r {
         Ok(_) => StatusCode::NO_CONTENT.into_response(),
         Err(err) => (StatusCode::INTERNAL_SERVER_ERROR, err.to_string()).into_response(),
+    }
+}
+
+/// Disco cheio (07/12, Painel dos PCs): apaga ficheiros com mais de 3 dias (data de alteracao) no Temp do utilizador e
+/// no Temp do Windows. Nunca segue nem apaga ligacoes (junction/symlink: atributo reparse); ficheiros em uso falham e
+/// ficam. So com a chave E vindo de um endereco em "limpar_de". KCU_JANELAS_ENSAIO=1 so conta.
+async fn limpar(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
+    let ip = ip_de(&h);
+    if !chave_ok(&e, &h) || !e.cfg.limpar_de.iter().any(|x| x == &ip) {
+        nota(&format!("403 limpar {ip}"));
+        return StatusCode::FORBIDDEN.into_response();
+    }
+    let ensaio = std::env::var("KCU_JANELAS_ENSAIO").as_deref() == Ok("1");
+    let r = tokio::task::spawn_blocking(move || {
+        let corte = std::time::SystemTime::now() - Duration::from_secs(3 * 86400);
+        let mut pastas = vec![std::env::temp_dir()];
+        if let Ok(w) = std::env::var("SystemRoot") {
+            pastas.push(std::path::PathBuf::from(w).join("Temp"));
+        }
+        let mut c = (0u64, 0u64, 0u64); // bytes, ficheiros, falharam
+        for p in pastas {
+            limpar_pasta(&p, corte, ensaio, &mut c, 0);
+        }
+        c
+    })
+    .await
+    .unwrap_or_default();
+    nota(&format!("limpar pedido por {ip}: {} MB em {} ficheiros, {} em uso{}", r.0 / 1048576, r.1, r.2, if ensaio { " (ensaio)" } else { "" }));
+    axum::Json(serde_json::json!({ "libertados_mb": r.0 / 1048576, "ficheiros": r.1, "falharam": r.2, "ensaio": ensaio })).into_response()
+}
+
+fn limpar_pasta(dir: &std::path::Path, corte: std::time::SystemTime, ensaio: bool, c: &mut (u64, u64, u64), nivel: u32) {
+    use std::os::windows::fs::MetadataExt;
+    if nivel > 16 {
+        return;
+    }
+    let Ok(lista) = std::fs::read_dir(dir) else { return };
+    for ent in lista.flatten() {
+        let p = ent.path();
+        let Ok(md) = std::fs::symlink_metadata(&p) else { continue };
+        if md.file_type().is_symlink() || md.file_attributes() & 0x400 != 0 {
+            continue; // ligacao (junction/symlink): nunca se segue nem se apaga
+        }
+        let velho = md.modified().map(|m| m < corte).unwrap_or(false);
+        if md.is_dir() {
+            limpar_pasta(&p, corte, ensaio, c, nivel + 1);
+            if velho && !ensaio {
+                let _ = std::fs::remove_dir(&p); // so sai se ficou vazia
+            }
+        } else if velho {
+            if ensaio || std::fs::remove_file(&p).is_ok() {
+                c.0 += md.len();
+                c.1 += 1;
+            } else {
+                c.2 += 1;
+            }
+        }
     }
 }
 
