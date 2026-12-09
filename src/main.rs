@@ -629,9 +629,11 @@ async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
             let _ = GetSystemTimes(Some(&mut i), Some(&mut k), Some(&mut u));
             (n(i), n(k) + n(u)) // o tempo do nucleo ja inclui o parado
         };
+        let r0 = rede_amostra();
         let (i0, t0) = amostra();
         std::thread::sleep(Duration::from_millis(400));
         let (i1, t1) = amostra();
+        let r1 = rede_amostra();
         let total = t1.saturating_sub(t0).max(1);
         let cpu = 100.0 * (1.0 - i1.saturating_sub(i0) as f64 / total as f64);
         let mut m = MEMORYSTATUSEX { dwLength: std::mem::size_of::<MEMORYSTATUSEX>() as u32, ..Default::default() };
@@ -643,7 +645,16 @@ async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
             windows::core::PCWSTR(raiz.as_ptr()), None, Some(&mut total), Some(&mut livre));
         let disco = if total > 0 { serde_json::json!({ "usado": (100.0 * (1.0 - livre as f64 / total as f64)).round(),
             "livre_gb": (livre as f64 / 1073741824.0).round(), "total_gb": (total as f64 / 1073741824.0).round() }) } else { serde_json::Value::Null };
+        // rede: a placa por onde vai a internet (rota para 8.8.8.8); trafego medido nos mesmos 400 ms do CPU
+        let rede = match (r0, r1) {
+            (Some(a), Some(b)) if a.0 == b.0 => serde_json::json!({
+                "tipo": b.1, "nome": b.2, "link_mbps": b.3,
+                "rx_kbs": (b.4.saturating_sub(a.4) as f64 / 0.4 / 1024.0).round(),
+                "tx_kbs": (b.5.saturating_sub(a.5) as f64 / 0.4 / 1024.0).round() }),
+            _ => serde_json::Value::Null,
+        };
         serde_json::json!({
+            "rede": rede,
             "disco": disco,
             "gpu": gpu(),
             "cpu": (cpu.clamp(0.0, 100.0) * 10.0).round() / 10.0,
@@ -657,6 +668,29 @@ async fn estado_pc(State(e): State<Arc<Estado>>, h: HeaderMap) -> Response {
     let mut r = axum::Json(v).into_response();
     r.headers_mut().insert("cache-control", "no-store".parse().unwrap());
     r
+}
+
+/// (indice, tipo, nome, velocidade em Mb/s, bytes recebidos, bytes enviados) da placa com a rota para a internet.
+/// Tipo: "cabo", "wifi", "vpn" (Tailscale ou outra) ou "outro".
+fn rede_amostra() -> Option<(u32, &'static str, String, u64, u64, u64)> {
+    use windows::Win32::NetworkManagement::IpHelper::{GetBestInterface, GetIfEntry2, MIB_IF_ROW2};
+    unsafe {
+        let mut idx = 0u32;
+        if GetBestInterface(u32::from_ne_bytes([8, 8, 8, 8]), &mut idx) != 0 {
+            return None;
+        }
+        let mut row = MIB_IF_ROW2 { InterfaceIndex: idx, ..Default::default() };
+        GetIfEntry2(&mut row).ok().ok()?;
+        let txt = |w: &[u16]| String::from_utf16_lossy(&w[..w.iter().position(|&c| c == 0).unwrap_or(w.len())]);
+        let nome = txt(&row.Alias);
+        let desc = txt(&row.Description).to_lowercase();
+        let tipo = if desc.contains("tailscale") || desc.contains("wintun") || desc.contains("vpn") || desc.contains("tap-") {
+            "vpn"
+        } else {
+            match row.Type { 6 => "cabo", 71 => "wifi", _ => "outro" }
+        };
+        Some((idx, tipo, nome, row.ReceiveLinkSpeed / 1_000_000, row.InOctets, row.OutOctets))
+    }
 }
 
 /// Placa grafica NVIDIA (temperatura em graus e uso em %) pelo nvidia-smi; guardado 15 s. null sem NVIDIA.
