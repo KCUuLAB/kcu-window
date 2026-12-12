@@ -74,12 +74,6 @@ flowchart LR
 
 Cada página mostra **uma** app. Fechas o separador e a app fecha sozinha passados uns segundos.
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## Como o usamos
 
 Na nossa [página inicial](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) há um grupo "Apps do PC" com um cartão por app. Um toque no telemóvel e a app abre no PC de trabalho e aparece no ecrã do telemóvel.
@@ -100,12 +94,6 @@ flowchart LR
 - **[Obsidian](https://obsidian.md):** as notas.
 - **Ecrã do PC (`/?app=ecra`):** o monitor principal inteiro, quando é preciso mais do que uma app. Fica ao lado do [Chrome Remote Desktop](https://remotedesktop.google.com), que usamos só quando é mesmo preciso.
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## O que faz
 
 - **Uma app por página.** Cada app tem o seu endereço (`/?app=obsidian`). Podes ter várias abertas ao mesmo tempo, e cada página mostra sempre a sua app, mesmo quando outra está à frente no PC.
@@ -125,12 +113,6 @@ flowchart LR
   - `POST /terminar` (`{"nome": "...", "forcar": false}`): fecha um programa, primeiro com calma (como o X da janela) ou à força. Os processos do Windows, da segurança e o próprio KCU Window nunca aparecem nem fecham.
   - `POST /limpar`: apaga os ficheiros temporários com mais de 3 dias (Temp do utilizador e do Windows), sem nunca seguir atalhos de pasta.
   - `/terminar` e `/limpar` só aceitam pedidos vindos dos endereços em `limpar_de`. Com a variável de ambiente `KCU_JANELAS_ENSAIO=1`, os pedidos que desligam, fecham ou apagam só ficam escritos no registo (para testes).
-
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
 
 ## Requisitos
 
@@ -195,12 +177,6 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 
 **Importante:** esta tarefa corre o `.exe` como SYSTEM, por isso a pasta dele só pode ser alterada por administradores (por exemplo `C:\Program Files\...`, ou retira a escrita aos utilizadores normais). Se uma conta normal puder trocar o `.exe`, passa a ter SYSTEM. Protege também o ficheiro da chave: quem a souber pode aprovar pedidos de administrador.
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## Configuração (`kcu-janelas.json`)
 
 ```json
@@ -233,24 +209,12 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 
 A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JANELAS_CONFIG`. O registo (`kcu-janelas.log`) e os ícones (`kcu-janelas-icones\<id>.png`) ficam na mesma pasta da config.
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## Segurança
 
 - Só escuta em `127.0.0.1`. Quem chega de fora passa pelo teu proxy HTTPS, tem de estar em `permitidos` e tem de saber a `chave`.
 - Quem entra controla a app como se estivesse sentado ao PC. Usa uma chave forte e não abras isto à internet aberta: prefere uma rede privada como o Tailscale.
 - Com os [pedidos de administrador](#pedidos-de-administrador-uac) ligados, quem tem a chave também aceita pedidos de administrador e escreve no ecrã de bloqueio, como no Chrome Remote Desktop com o PIN. O ajudante SYSTEM só escuta em `127.0.0.1` e só atua enquanto o ambiente seguro está aberto.
 - Quem tem a chave também pode desligar, reiniciar, suspender ou bloquear o PC pelos pedidos do painel. Fechar programas e apagar temporários exige ainda um endereço em `limpar_de`.
-
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
 
 ## Notas
 
@@ -273,12 +237,6 @@ A série no YouTube mostra a ferramenta a ser usada e melhorada sem cortes. Cada
 
 O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md).
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## FAQ
 
 **Funciona em Mac ou Linux?**
@@ -299,21 +257,9 @@ Liga a câmara na página **antes** de escolheres a "OBS Virtual Camera" na app.
 **Tenho uma ideia ou uma pergunta.**
 Vai às [Discussions](https://github.com/orgs/KCUuLAB/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
 
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
-
 ## Mais do KCU Lab
 
 Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os vídeos no [YouTube](https://www.youtube.com/@KCUuLab).
-
-<div align="right">
-
-[![][voltar]](#readme-top)
-
-</div>
 
 ## 💬 Comunidade
 
@@ -342,7 +288,6 @@ Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os víd
 [![][voltar]](#readme-top)
 
 </div>
-
 
 [voltar]: https://img.shields.io/badge/VOLTAR_AO_TOPO-151515?style=flat-square&labelColor=black
 [discord]: https://img.shields.io/badge/Discord-comunidade-5865F2?style=flat-square&labelColor=black&logo=discord&logoColor=white
