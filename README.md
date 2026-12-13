@@ -240,7 +240,7 @@ O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md).
 ## FAQ
 
 **Funciona em Mac ou Linux?**
-Não. O PC que partilha a app tem de ser Windows 10/11. Do lado de quem vê, serve qualquer browser moderno (telemóvel incluído).
+O KCU Window em si é só para Windows 10/11. Para o Mac há uma versão pequena que mostra o ecrã inteiro e deixa usar o rato e o teclado: está na pasta [`mac/`](mac). Linux, não. Do lado de quem vê, serve qualquer browser moderno (telemóvel incluído).
 
 **Preciso de placa NVIDIA?**
 Não. Sem ela o vídeo vai em JPEG: funciona, mas com menos fluidez.

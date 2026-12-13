@@ -3,3 +3,7 @@ kcu-janelas.json
 *.log
 kcu-janelas-icones/
 *.antes-*
+segredo.json
+controlo.json
+avisos.json
+__pycache__/
