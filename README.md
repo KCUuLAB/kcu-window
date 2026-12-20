@@ -1,125 +1,123 @@
 <div align="center"><a name="readme-top"></a>
 
-<img src=".github/capa.png" alt="KCU Window" width="100%">
+<img src=".github/capa-en.png" alt="KCU Window" width="100%">
 
 # KCU Window
 
-**Abre uma app do teu PC Windows no browser, do telemóvel ou de outro PC.**
+**Open an app from your Windows PC in the browser, from your phone or from another PC.**
 
-[▶️ YouTube](https://www.youtube.com/@KCUuLab) · [💬 Discord](https://discord.gg/PB48nVT9Ze) · [🎬 KCU Estúdio](https://whop.com/kcu-estudio-8e1c/) · [💡 Ideias](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)
+**English** · [Português (Portugal)](README.pt-PT.md)
 
-[![Verificar](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml) [![][licenca]](LICENSE) [![][commit]](https://github.com/KCUuLAB/kcu-window/commits) [![][discord]][discord-link] [![][youtube]][youtube-link] [![][instagram]][instagram-link]
+[▶️ YouTube](https://www.youtube.com/@KCUuLab) · [💬 Discord](https://discord.gg/PB48nVT9Ze) · [🎬 KCU Estúdio](https://whop.com/kcu-estudio-8e1c/) · [💡 Ideas](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)
+
+[![Check](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml/badge.svg)](https://github.com/KCUuLAB/kcu-window/actions/workflows/verificar.yml) [![][licenca]](LICENSE) [![][commit]](https://github.com/KCUuLAB/kcu-window/commits) [![][discord]][discord-link] [![][youtube]][youtube-link] [![][instagram]][instagram-link]
 
 </div>
 
 <details>
-<summary><kbd>Índice</kbd></summary>
+<summary><kbd>Contents</kbd></summary>
 
-- [Como funciona](#como-funciona)
-- [Como o usamos](#como-o-usamos)
-- [O que faz](#o-que-faz)
-- [Requisitos](#requisitos)
-- [Instalar](#instalar)
-- [Configuração (`kcu-janelas.json`)](#configuração-kcu-janelasjson)
-- [Segurança](#segurança)
-- [Notas](#notas)
-- [Episódios](#episódios)
+- [How it works](#how-it-works)
+- [How we use it](#how-we-use-it)
+- [What it does](#what-it-does)
+- [Requirements](#requirements)
+- [Install](#install)
+- [Configuration (`kcu-janelas.json`)](#configuration-kcu-janelasjson)
+- [Security](#security)
+- [Notes](#notes)
+- [Episodes](#episodes)
 - [FAQ](#faq)
-- [Mais do KCU Lab](#mais-do-kcu-lab)
-- [💬 Comunidade](#-comunidade)
-- [Licença](#licença)
+- [More from KCU Lab](#more-from-kcu-lab)
+- [💬 Community](#-community)
+- [Licence](#licence)
 
 </details>
 
-> **Isto é uma ideia, não um produto.** É a forma como nós abrimos as apps do nosso PC no telemóvel. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
->
-> *This is an idea, not a product: how we do it at home, free for anyone to take and adapt. No support, no warranty.*
+> **This is an idea, not a product.** It is how we open the apps on our PC on our phones. It is here for free for anyone who wants to take it and adapt it to their own setup. No support and no warranty.
 
-Abre **uma app do teu PC Windows no browser**, sem ambiente de trabalho remoto: a página mostra só a janela dessa app, e tu usas a app com rato, teclado ou toque, do telemóvel ou de outro computador.
+Open **one app from your Windows PC in the browser**, without a remote desktop: the page shows only that app's window, and you use the app with mouse, keyboard or touch, from your phone or from another computer.
 
-*Open **a single Windows app in the browser**, without a full remote desktop: the page streams only that app's window and sends mouse, keyboard and touch back to it. (Interface in Portuguese.)*
+![The PC's Voice Studio open in the browser through KCU Window: only the app's window, with the KCU Window bar on top (sound, microphone, camera, files, keyboard)](img/kcu-window-voicestudio.webp)
 
-![O Voice Studio do PC aberto no browser pelo KCU Window: só a janela da app, com a barra do KCU Window por cima (som, microfone, câmara, ficheiros, teclado)](img/kcu-window-voicestudio.webp)
+*The PC's Voice Studio, open in the browser through KCU Window. On top, the KCU Window bar: start, sound, microphone, camera, files, paste, keyboard and settings.*
 
-*O Voice Studio do PC, aberto no browser pelo KCU Window. Em cima, a barra do KCU Window: início, som, microfone, câmara, ficheiros, colar, teclado e definições.*
-
-## Como funciona
+## How it works
 
 ```mermaid
 flowchart LR
-    subgraph aparelho["📱 Telemóvel ou portátil"]
-        pag["Página no browser<br/>vídeo · rato · teclado · toque"]
-        cam["Câmara e microfone"]
+    subgraph aparelho["📱 Phone or laptop"]
+        pag["Page in the browser<br/>video · mouse · keyboard · touch"]
+        cam["Camera and microphone"]
     end
 
-    vpn{{"🔐 Proxy HTTPS<br/>(ex.: Tailscale)"}}
+    vpn{{"🔐 HTTPS proxy<br/>(e.g. Tailscale)"}}
 
-    subgraph pc["💻 PC Windows"]
-        kj["kcu-janelas.exe<br/>só escuta em 127.0.0.1"]
-        app["A app<br/>(Obsidian, Voice Studio…)"]
+    subgraph pc["💻 Windows PC"]
+        kj["kcu-janelas.exe<br/>only listens on 127.0.0.1"]
+        app["The app<br/>(Obsidian, Voice Studio…)"]
         obs["OBS Virtual Camera"]
-        cabo["Cabo de áudio virtual"]
-        pasta["📁 Transferências"]
+        cabo["Virtual audio cable"]
+        pasta["📁 Downloads"]
     end
 
-    pag <-- "WebSocket com chave" --> vpn
+    pag <-- "WebSocket with key" --> vpn
     vpn <--> kj
-    kj -- "abre e fecha" --> app
-    app -- "imagem da janela (H.264 ou JPEG)<br/>e som" --> kj
-    kj -- "cliques e teclas" --> app
-    cam -- "câmara" --> kj --> obs --> app
-    cam -- "microfone" --> kj --> cabo --> app
-    pag -. "ficheiros" .-> kj -.-> pasta
+    kj -- "opens and closes" --> app
+    app -- "window image (H.264 or JPEG)<br/>and sound" --> kj
+    kj -- "clicks and keys" --> app
+    cam -- "camera" --> kj --> obs --> app
+    cam -- "microphone" --> kj --> cabo --> app
+    pag -. "files" .-> kj -.-> pasta
 ```
 
-Cada página mostra **uma** app. Fechas o separador e a app fecha sozinha passados uns segundos.
+Each page shows **one** app. You close the tab and the app closes by itself after a few seconds.
 
-## Como o usamos
+## How we use it
 
-Na nossa [página inicial](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) há um grupo "Apps do PC" com um cartão por app. Um toque no telemóvel e a app abre no PC de trabalho e aparece no ecrã do telemóvel.
+On our [home page](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) there is a "PC Apps" group with one card per app. One tap on the phone and the app opens on the work PC and appears on the phone's screen.
 
 ```mermaid
 flowchart LR
-    home["🏠 Homepage<br/>grupo Apps do PC"] --> kj["🪟 KCU Window"]
-    kj --> ecra["🖥️ Ecrã do PC<br/>o monitor todo, com som"]
-    kj --> dev["💻 Programar<br/>Zed · OpenCode · Antigravity<br/>Freebuff · Alethe"]
-    kj --> cria["🎨 Criar<br/>Voice Studio · Kdenlive · ArtCraft"]
-    kj --> ia["🤖 IA<br/>LM Studio"]
-    kj --> notas["📝 Notas<br/>Obsidian"]
+    home["🏠 Homepage<br/>PC Apps group"] --> kj["🪟 KCU Window"]
+    kj --> ecra["🖥️ PC screen<br/>the whole monitor, with sound"]
+    kj --> dev["💻 Code<br/>Zed · OpenCode · Antigravity<br/>Freebuff · Alethe"]
+    kj --> cria["🎨 Create<br/>Voice Studio · Kdenlive · ArtCraft"]
+    kj --> ia["🤖 AI<br/>LM Studio"]
+    kj --> notas["📝 Notes<br/>Obsidian"]
 ```
 
-- **[Zed](https://zed.dev), [OpenCode](https://opencode.ai), [Antigravity](https://antigravity.google), [Freebuff](https://github.com/CodebuffAI/freebuff) e [Alethe](https://github.com/Kc1t/alethe-agents):** programar e falar com agentes a partir do sofá.
-- **[Voice Studio](https://github.com/debpalash/VoiceStudio), [Kdenlive](https://kdenlive.org) e [ArtCraft](https://github.com/storytold/artcraft):** vozes, edição e imagem com IA.
-- **[LM Studio](https://lmstudio.ai):** experimentar modelos locais.
-- **[Obsidian](https://obsidian.md):** as notas.
-- **Ecrã do PC (`/?app=ecra`):** o monitor principal inteiro, quando é preciso mais do que uma app. Fica ao lado do [Chrome Remote Desktop](https://remotedesktop.google.com), que usamos só quando é mesmo preciso.
+- **[Zed](https://zed.dev), [OpenCode](https://opencode.ai), [Antigravity](https://antigravity.google), [Freebuff](https://github.com/CodebuffAI/freebuff) and [Alethe](https://github.com/Kc1t/alethe-agents):** code and talk to agents from the sofa.
+- **[Voice Studio](https://github.com/debpalash/VoiceStudio), [Kdenlive](https://kdenlive.org) and [ArtCraft](https://github.com/storytold/artcraft):** AI voices, editing and images.
+- **[LM Studio](https://lmstudio.ai):** try local models.
+- **[Obsidian](https://obsidian.md):** the notes.
+- **PC screen (`/?app=ecra`):** the whole main monitor, for when you need more than one app. It sits next to [Chrome Remote Desktop](https://remotedesktop.google.com), which we only use when it is really needed.
 
-## O que faz
+## What it does
 
-- **Uma app por página.** Cada app tem o seu endereço (`/?app=obsidian`). Podes ter várias abertas ao mesmo tempo, e cada página mostra sempre a sua app, mesmo quando outra está à frente no PC.
-- **Abre e fecha a app sozinho.** Ao abrir a página, a app arranca no PC (maximizada). Ao fechar o separador, a app fecha passados uns segundos.
-- **Vídeo fluido.** Com uma placa NVIDIA e o `ffmpeg`, a imagem vai em H.264 (até 60 FPS), descodificada no browser com WebCodecs. Sem isso, usa JPEG.
-- **Feito para telemóvel também.** Um toque é um clique, um toque longo é o botão direito, e a pinça com dois dedos aproxima a imagem (até 6×). Tem um botão para teclado e outro para colar texto.
-- **Ecrã inteiro.** `/?app=ecra` mostra o monitor principal todo (com som de todo o PC), em vez de uma app. Não abre nem fecha nada. `"ecra": false` na config desliga-o.
-- **Pedidos de administrador.** No ecrã inteiro, os pedidos de administrador do Windows (UAC), o ecrã de bloqueio e o Ctrl+Alt+Del aparecem na página e aceitas ou recusas com o rato e o teclado. É opcional: ver [Pedidos de administrador](#pedidos-de-administrador-uac).
-- **Ficheiros.** Arrasta ficheiros para cima da página (ou usa o botão Ficheiros → Enviar) e ficam nas Transferências do PC. No mesmo painel aparecem os ficheiros das Transferências e do Ambiente de trabalho do PC; toca num para o descarregar. A chave vai num cabeçalho, e cada descarga usa uma senha de uso único que dura 2 minutos.
-- **Câmara do aparelho na app.** Com o [OBS Studio](https://obsproject.com) instalado no PC (não precisa de estar aberto), o botão da câmara manda a câmara do telemóvel/portátil para a "OBS Virtual Camera": na app (Chrome, Teams, Zoom, Discord…) escolhe essa webcam. Liga a câmara na página **antes** de a escolher na app. Toca na pré-visualização para trocar entre a câmara da frente e a de trás. `"camara": false` na config esconde o botão.
-- **Página personalizável.** A página mostra o ícone real da app e um contador de FPS. Há um painel lateral para mudar a cor, o fundo, o ajuste da janela e a qualidade. As escolhas ficam guardadas em cada aparelho.
-- **Pedidos para um painel de PCs.** Sem página, para outro programa (nós usamos o nosso painel de PCs da casa). Todos pedem a chave no cabeçalho `x-chave` e um endereço em `permitidos`:
-  - `GET /miniatura?w=480`: imagem JPEG do monitor principal, tirada na hora (160 a 1920 px de largura).
-  - `GET /estado`: CPU, memória, tempo ligado, disco C:, placa gráfica NVIDIA (temperatura e uso, pelo `nvidia-smi`) e a placa de rede por onde vai a internet (tipo, velocidade e tráfego).
-  - `POST /desligar` e `POST /reiniciar` (daqui a 30 s), `POST /cancelar-desligar`, `POST /suspender` e `POST /bloquear`.
-  - `GET /processos`: os programas da tua sessão que mais gastam CPU e memória, juntos por nome.
-  - `POST /terminar` (`{"nome": "...", "forcar": false}`): fecha um programa, primeiro com calma (como o X da janela) ou à força. Os processos do Windows, da segurança e o próprio KCU Window nunca aparecem nem fecham.
-  - `POST /limpar`: apaga os ficheiros temporários com mais de 3 dias (Temp do utilizador e do Windows), sem nunca seguir atalhos de pasta.
-  - `/terminar` e `/limpar` só aceitam pedidos vindos dos endereços em `limpar_de`. Com a variável de ambiente `KCU_JANELAS_ENSAIO=1`, os pedidos que desligam, fecham ou apagam só ficam escritos no registo (para testes).
+- **One app per page.** Each app has its own address (`/?app=obsidian`). You can have several open at the same time, and each page always shows its own app, even when another one is in front on the PC.
+- **Opens and closes the app by itself.** When you open the page, the app starts on the PC (maximised). When you close the tab, the app closes after a few seconds.
+- **Smooth video.** With an NVIDIA card and `ffmpeg`, the image goes as H.264 (up to 60 FPS), decoded in the browser with WebCodecs. Without that, it uses JPEG.
+- **Made for phones too.** A tap is a click, a long tap is the right button, and a two-finger pinch zooms in on the image (up to 6×). It has a button for the keyboard and another to paste text.
+- **Full screen.** `/?app=ecra` shows the whole main monitor (with sound from the whole PC), instead of one app. It does not open or close anything. `"ecra": false` in the config turns it off.
+- **Administrator prompts.** In full screen, the Windows administrator prompts (UAC), the lock screen and Ctrl+Alt+Del appear on the page and you accept or refuse them with the mouse and keyboard. It is optional: see [Administrator prompts](#administrator-prompts-uac).
+- **Files.** Drag files onto the page (or use the Files (Ficheiros) → Send (Enviar) button) and they land in the PC's Downloads. The same panel shows the files from the PC's Downloads and Desktop; tap one to download it. The key goes in a header, and each download uses a one-time password that lasts 2 minutes.
+- **Your device's camera in the app.** With [OBS Studio](https://obsproject.com) installed on the PC (it does not need to be open), the camera button sends the phone's or laptop's camera to the "OBS Virtual Camera": in the app (Chrome, Teams, Zoom, Discord…) choose that webcam. Turn the camera on in the page **before** you choose it in the app. Tap the preview to switch between the front and the back camera. `"camara": false` in the config hides the button.
+- **Customisable page.** The page shows the app's real icon and an FPS counter. A side panel lets you change the colour, the background, the window fit and the quality. The choices are saved on each device.
+- **Requests for a PC dashboard.** No page, for another program (we use our own home PC dashboard). All of them need the key in the `x-chave` header and an address in `permitidos`:
+  - `GET /miniatura?w=480`: JPEG image of the main monitor, taken on the spot (160 to 1920 px wide).
+  - `GET /estado`: CPU, memory, uptime, C: drive, NVIDIA graphics card (temperature and usage, through `nvidia-smi`) and the network card the internet goes through (type, speed and traffic).
+  - `POST /desligar` and `POST /reiniciar` (in 30 s), `POST /cancelar-desligar`, `POST /suspender` and `POST /bloquear`.
+  - `GET /processos`: the programs in your session that use the most CPU and memory, grouped by name.
+  - `POST /terminar` (`{"nome": "...", "forcar": false}`): closes a program, first gently (like the window's X) or by force. Windows processes, security processes and KCU Window itself never show up and never close.
+  - `POST /limpar`: deletes temporary files older than 3 days (the user's Temp and Windows Temp), never following folder shortcuts.
+  - `/terminar` and `/limpar` only accept requests coming from the addresses in `limpar_de`. With the environment variable `KCU_JANELAS_ENSAIO=1`, the requests that shut down, close or delete are only written to the log (for testing).
 
-## Requisitos
+## Requirements
 
-- Windows 10/11 (usa Windows Graphics Capture e `SendInput`).
-- [Rust](https://rustup.rs) para compilar.
-- Opcional: [ffmpeg](https://ffmpeg.org) com `h264_nvenc` (placa NVIDIA) para o vídeo H.264.
-- Um proxy HTTPS à frente, por exemplo o [Tailscale](https://tailscale.com) (`tailscale serve`). O programa só escuta em `127.0.0.1`.
+- Windows 10/11 (uses Windows Graphics Capture and `SendInput`).
+- [Rust](https://rustup.rs) to build it.
+- Optional: [ffmpeg](https://ffmpeg.org) with `h264_nvenc` (NVIDIA card) for H.264 video.
+- An HTTPS proxy in front, for example [Tailscale](https://tailscale.com) (`tailscale serve`). The program only listens on `127.0.0.1`.
 
 <div align="right">
 
@@ -127,11 +125,11 @@ flowchart LR
 
 </div>
 
-## Instalar
+## Install
 
-**O mais fácil:** descarrega o `.exe` pronto na [última versão](https://github.com/KCUuLAB/kcu-window/releases/latest), extrai o zip e segue o `LEIA-ME.txt`. O `.exe` não está assinado, por isso o Windows SmartScreen pode avisar: *Mais informações* → *Executar mesmo assim*.
+**The easy way:** download the ready-made `.exe` from the [latest release](https://github.com/KCUuLAB/kcu-window/releases/latest), extract the zip and follow the `LEIA-ME.txt`. The `.exe` is not signed, so Windows SmartScreen may warn you: *More info* → *Run anyway*.
 
-**Ou compila tu.** O programa chama-se `kcu-janelas.exe` (o nome original, em português).
+**Or build it yourself.** The program is called `kcu-janelas.exe` (the original name, in Portuguese).
 
 ```powershell
 git clone https://github.com/KCUuLAB/kcu-window
@@ -139,10 +137,10 @@ cd kcu-window
 cargo build --release
 ```
 
-1. Copia `target\release\kcu-janelas.exe` para uma pasta, por exemplo `C:\kcu-janelas\`.
-2. Copia `kcu-janelas.exemplo.json` para essa pasta com o nome `kcu-janelas.json` e edita-o (ver abaixo).
-3. (Opcional) Tira os ícones das apps: `powershell -File extrair-icones.ps1 -Config C:\kcu-janelas\kcu-janelas.json`
-4. Põe-no a arrancar **dentro da tua sessão do Windows**, com uma tarefa agendada do tipo *Interactive*. Se correr como serviço, ou lançado por SSH, as apps abrem sem janela.
+1. Copy `target\release\kcu-janelas.exe` to a folder, for example `C:\kcu-janelas\`.
+2. Copy `kcu-janelas.exemplo.json` to that folder with the name `kcu-janelas.json` and edit it (see below).
+3. (Optional) Extract the app icons: `powershell -File extrair-icones.ps1 -Config C:\kcu-janelas\kcu-janelas.json`
+4. Make it start **inside your Windows session**, with a scheduled task of the *Interactive* type. If it runs as a service, or is launched over SSH, the apps open without a window.
 
    ```powershell
    $a = New-ScheduledTaskAction -Execute 'C:\kcu-janelas\kcu-janelas.exe' -WorkingDirectory 'C:\kcu-janelas'
@@ -151,18 +149,18 @@ cargo build --release
    Register-ScheduledTask -TaskName 'KCU-Janelas' -Action $a -Trigger $t -Principal $p
    Start-ScheduledTask 'KCU-Janelas'
    ```
-5. Abre o HTTPS, por exemplo com Tailscale: `tailscale serve --bg --https=3095 http://127.0.0.1:3095`
-6. Abre `https://<o-teu-pc>:3095/?app=obsidian#t=<a-tua-chave>`. A chave vai depois do `#`, por isso nunca chega aos registos de servidores. A página guarda-a no separador.
+5. Open the HTTPS, for example with Tailscale: `tailscale serve --bg --https=3095 http://127.0.0.1:3095`
+6. Open `https://<o-teu-pc>:3095/?app=obsidian#t=<a-tua-chave>`. The key goes after the `#`, so it never reaches server logs. The page keeps it in the tab.
 
-### Pedidos de administrador (UAC)
+### Administrator prompts (UAC)
 
-O Windows mostra os pedidos de administrador, o ecrã de bloqueio e o Ctrl+Alt+Del num ambiente à parte (o "ambiente seguro"), onde só a conta SYSTEM entra. Sem este passo, o ecrã inteiro fica parado enquanto um destes ecrãs está aberto. Ferramentas como o Chrome Remote Desktop resolvem isto com um serviço do sistema. O KCU Window faz o mesmo com o próprio `.exe`:
+Windows shows the administrator prompts, the lock screen and Ctrl+Alt+Del in a separate environment (the "secure desktop"), where only the SYSTEM account can enter. Without this step, the full screen freezes while one of these screens is open. Tools like Chrome Remote Desktop solve this with a system service. KCU Window does the same with its own `.exe`:
 
-- `kcu-janelas.exe --guarda <config>` corre como SYSTEM (tarefa agendada ao arrancar o PC) e mantém um ajudante vivo na tua sessão.
-- O ajudante (`--seguro`) só escuta em `127.0.0.1:3096`, pede a mesma chave e só mostra a imagem e aceita rato e teclado **enquanto** o ambiente seguro está aberto. No ambiente normal recusa tudo.
-- A página não muda: quando aparece um pedido, a imagem passa a vir do ajudante e volta ao normal sozinha.
+- `kcu-janelas.exe --guarda <config>` runs as SYSTEM (a scheduled task at PC startup) and keeps a helper alive in your session.
+- The helper (`--seguro`) only listens on `127.0.0.1:3096`, asks for the same key and only shows the image and accepts mouse and keyboard **while** the secure desktop is open. In the normal environment it refuses everything.
+- The page does not change: when a prompt appears, the image comes from the helper and goes back to normal by itself.
 
-Numa janela do PowerShell **como administrador**:
+In a PowerShell window **as administrator**:
 
 ```powershell
 $a = New-ScheduledTaskAction -Execute 'C:\kcu-janelas\kcu-janelas.exe' -Argument '--guarda C:\kcu-janelas\kcu-janelas.json' -WorkingDirectory 'C:\kcu-janelas'
@@ -173,11 +171,11 @@ Register-ScheduledTask -TaskName 'KCU-Janelas-Seguro' -Action $a -Trigger $t -Pr
 Start-ScheduledTask 'KCU-Janelas-Seguro'
 ```
 
-Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e fecha os `kcu-janelas.exe` que ficarem a correr.
+To turn it off: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` and close any `kcu-janelas.exe` that is left running.
 
-**Importante:** esta tarefa corre o `.exe` como SYSTEM, por isso a pasta dele só pode ser alterada por administradores (por exemplo `C:\Program Files\...`, ou retira a escrita aos utilizadores normais). Se uma conta normal puder trocar o `.exe`, passa a ter SYSTEM. Protege também o ficheiro da chave: quem a souber pode aprovar pedidos de administrador.
+**Important:** this task runs the `.exe` as SYSTEM, so its folder can only be changed by administrators (for example `C:\Program Files\...`, or remove write access from normal users). If a normal account can swap the `.exe`, it gets SYSTEM. Also protect the key file: whoever knows the key can approve administrator prompts.
 
-## Configuração (`kcu-janelas.json`)
+## Configuration (`kcu-janelas.json`)
 
 ```json
 {
@@ -196,30 +194,30 @@ Para desligar: `Unregister-ScheduledTask KCU-Janelas-Seguro -Confirm:$false` e f
 }
 ```
 
-| Campo | O que é |
+| Field | What it is |
 |---|---|
-| `porta` | Porta local (só `127.0.0.1`). |
-| `chave` | Senha de acesso, com pelo menos 16 caracteres. Em alternativa, `"segredos": {"ficheiro": "...", "campo": "..."}` lê-a de outro ficheiro JSON. |
-| `permitidos` | IPs que podem entrar (o último do `X-Forwarded-For` que o proxy acrescenta). |
-| `inicio` | Opcional: endereço do botão "Início" da página. |
-| `ffmpeg` | Opcional: caminho do `ffmpeg.exe` com NVENC. Sem ele, o vídeo vai em JPEG. |
-| `apps.<id>.processo` | Nome do processo (`Obsidian.exe`) ou caminho completo, para distinguir programas com o mesmo nome. |
-| `apps.<id>.fechar` | `false` para nunca fechar a app ao sair da página (por exemplo, apps com terminais a trabalhar). |
-| `limpar_de` | Opcional: endereços que podem pedir `/terminar` e `/limpar` (por exemplo, só o servidor do teu painel). Vazio = ninguém. |
+| `porta` | Local port (only `127.0.0.1`). |
+| `chave` | Access password, at least 16 characters. Alternatively, `"segredos": {"ficheiro": "...", "campo": "..."}` reads it from another JSON file. |
+| `permitidos` | IPs that can get in (the last one in the `X-Forwarded-For` that the proxy adds). |
+| `inicio` | Optional: address for the page's "Start" button. |
+| `ffmpeg` | Optional: path to `ffmpeg.exe` with NVENC. Without it, the video goes as JPEG. |
+| `apps.<id>.processo` | Process name (`Obsidian.exe`) or full path, to tell apart programs with the same name. |
+| `apps.<id>.fechar` | `false` to never close the app when leaving the page (for example, apps with terminals at work). |
+| `limpar_de` | Optional: addresses that can ask for `/terminar` and `/limpar` (for example, only your dashboard's server). Empty = nobody. |
 
-A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JANELAS_CONFIG`. O registo (`kcu-janelas.log`) e os ícones (`kcu-janelas-icones\<id>.png`) ficam na mesma pasta da config.
+The config sits next to the `.exe`, or at the path in the `KCU_JANELAS_CONFIG` environment variable. The log (`kcu-janelas.log`) and the icons (`kcu-janelas-icones\<id>.png`) go in the same folder as the config.
 
-## Segurança
+## Security
 
-- Só escuta em `127.0.0.1`. Quem chega de fora passa pelo teu proxy HTTPS, tem de estar em `permitidos` e tem de saber a `chave`.
-- Quem entra controla a app como se estivesse sentado ao PC. Usa uma chave forte e não abras isto à internet aberta: prefere uma rede privada como o Tailscale.
-- Com os [pedidos de administrador](#pedidos-de-administrador-uac) ligados, quem tem a chave também aceita pedidos de administrador e escreve no ecrã de bloqueio, como no Chrome Remote Desktop com o PIN. O ajudante SYSTEM só escuta em `127.0.0.1` e só atua enquanto o ambiente seguro está aberto.
-- Quem tem a chave também pode desligar, reiniciar, suspender ou bloquear o PC pelos pedidos do painel. Fechar programas e apagar temporários exige ainda um endereço em `limpar_de`.
+- It only listens on `127.0.0.1`. Anyone coming from outside goes through your HTTPS proxy, has to be in `permitidos` and has to know the `chave`.
+- Whoever gets in controls the app as if they were sitting at the PC. Use a strong key and do not expose this to the open internet: prefer a private network like Tailscale.
+- With the [administrator prompts](#administrator-prompts-uac) turned on, whoever has the key can also accept administrator prompts and type on the lock screen, as in Chrome Remote Desktop with the PIN. The SYSTEM helper only listens on `127.0.0.1` and only acts while the secure desktop is open.
+- Whoever has the key can also shut down, restart, suspend or lock the PC through the dashboard requests. Closing programs and deleting temporary files also needs an address in `limpar_de`.
 
-## Notas
+## Notes
 
-- Apps feitas em Electron ou WebView2 arrancam com opções que as impedem de parar de desenhar quando ficam tapadas por outra janela.
-- O teclado e o rato chegam à app trazendo a janela dela para a frente. Com duas pessoas a usar apps diferentes ao mesmo tempo, as duas disputam a janela da frente.
+- Apps built with Electron or WebView2 start with options that stop them from ceasing to draw when another window covers them.
+- Keyboard and mouse reach the app by bringing its window to the front. With two people using different apps at the same time, they compete for the front window.
 
 <div align="right">
 
@@ -227,47 +225,47 @@ A config fica ao lado do `.exe`, ou no caminho da variável de ambiente `KCU_JAN
 
 </div>
 
-## Episódios
+## Episodes
 
-A série no YouTube mostra a ferramenta a ser usada e melhorada sem cortes. Cada episódio tem uma versão do código (`ep01`, `ep02`…) para veres exatamente o que apareceu no vídeo.
+The YouTube series shows the tool being used and improved with no cuts. Each episode has a version of the code (`ep01`, `ep02`…) so you can see exactly what appeared in the video.
 
-| Ep. | Vídeo | Código | O que mudou |
+| Ep. | Video | Code | What changed |
 |---|---|---|---|
-| 00 | *em breve* | [ep00](../../tree/ep00) | Primeira versão pública |
+| 00 | *coming soon* | [ep00](../../tree/ep00) | First public version |
 
-O que mudou em cada versão está no [CHANGELOG](CHANGELOG.md).
+What changed in each version is in the [CHANGELOG](CHANGELOG.md).
 
 ## FAQ
 
-**Funciona em Mac ou Linux?**
-O KCU Window em si é só para Windows 10/11. Para o Mac há uma versão pequena que mostra o ecrã inteiro e deixa usar o rato e o teclado: está na pasta [`mac/`](mac). Linux, não. Do lado de quem vê, serve qualquer browser moderno (telemóvel incluído).
+**Does it work on Mac or Linux?**
+KCU Window itself is only for Windows 10/11. For the Mac there is a small version that shows the whole screen and lets you use the mouse and keyboard: it is in the [`mac/`](mac) folder. Linux, no. On the viewing side, any modern browser works (phones included).
 
-**Preciso de placa NVIDIA?**
-Não. Sem ela o vídeo vai em JPEG: funciona, mas com menos fluidez.
+**Do I need an NVIDIA card?**
+No. Without one the video goes as JPEG: it works, but less smoothly.
 
-**Posso abrir isto à internet?**
-Não deves. Usa uma rede privada como o Tailscale. Quem entra controla a app como se estivesse sentado ao PC.
+**Can I open this to the internet?**
+You should not. Use a private network like Tailscale. Whoever gets in controls the app as if they were sitting at the PC.
 
-**A app abre sem janela.**
-O programa está a correr fora da tua sessão do Windows (como serviço ou por SSH). Usa a tarefa agendada *Interactive* do passo 4.
+**The app opens without a window.**
+The program is running outside your Windows session (as a service or over SSH). Use the *Interactive* scheduled task from step 4.
 
-**A câmara não aparece na app.**
-Liga a câmara na página **antes** de escolheres a "OBS Virtual Camera" na app.
+**The camera does not show up in the app.**
+Turn the camera on in the page **before** you choose the "OBS Virtual Camera" in the app.
 
-**Tenho uma ideia ou uma pergunta.**
-Vai às [Discussions](https://github.com/orgs/KCUuLAB/discussions). As ideias que entram aparecem no CHANGELOG com o teu nome.
+**I have an idea or a question.**
+Go to the [Discussions](https://github.com/orgs/KCUuLAB/discussions). Ideas that go in appear in the CHANGELOG with your name.
 
-## Mais do KCU Lab
+## More from KCU Lab
 
-Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os vídeos no [YouTube](https://www.youtube.com/@KCUuLab).
+Other tools at [github.com/KCUuLAB](https://github.com/KCUuLAB) and the videos on [YouTube](https://www.youtube.com/@KCUuLab).
 
-## 💬 Comunidade
+## 💬 Community
 
 | | |
 |---|---|
-| 💬 **[Discord do KCU Estúdio](https://discord.gg/PB48nVT9Ze)** | Conversa, tira dúvidas e pede ajuda privada por ticket. |
-| 💡 **[Ideias no GitHub](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)** | Propõe melhorias: as boas entram, com o teu nome. |
-| ▶️ **[KCU Lab no YouTube](https://www.youtube.com/@KCUuLab)** | Vídeos completos, do início ao fim, sem cortes. |
+| 💬 **[KCU Estúdio Discord](https://discord.gg/PB48nVT9Ze)** | Chat, ask questions and get private help by ticket. |
+| 💡 **[Ideas on GitHub](https://github.com/orgs/KCUuLAB/discussions/categories/ideas)** | Suggest improvements: the good ones go in, with your name. |
+| ▶️ **[KCU Lab on YouTube](https://www.youtube.com/@KCUuLab)** | Full videos, from start to finish, with no cuts. |
 
 <div align="right">
 
@@ -275,13 +273,11 @@ Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os víd
 
 </div>
 
-## Licença
+## Licence
 
-[PolyForm Noncommercial 1.0.0](LICENSE): podes usar, estudar, alterar e partilhar **para uso pessoal e sem fins comerciais**. Vender, revender ou usar isto num negócio precisa de autorização: fala connosco no Instagram [@kcuu.lab](https://www.instagram.com/kcuu.lab).
+[PolyForm Noncommercial 1.0.0](LICENSE): you can use, study, change and share this **for personal, non-commercial use**. Selling, reselling or using this in a business needs permission: talk to us on Instagram [@kcuu.lab](https://www.instagram.com/kcuu.lab).
 
-*Free for personal, noncommercial use. Selling or commercial use requires permission from KCU Lab.*
-
-**Marca e imagens:** o nome KCU, os logótipos e as imagens dos produtos são do KCU Lab, com todos os direitos reservados. A licença cobre só o código e a documentação. Ver [MARCA.md](MARCA.md).
+**Brand and images:** the KCU name, the logos and the product images belong to KCU Lab, all rights reserved. The licence covers only the code and the documentation. See [MARCA.md](MARCA.md).
 
 <div align="right">
 
@@ -290,7 +286,7 @@ Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os víd
 </div>
 
 [voltar]: https://img.shields.io/badge/VOLTAR_AO_TOPO-151515?style=flat-square&labelColor=black
-[discord]: https://img.shields.io/badge/Discord-comunidade-5865F2?style=flat-square&labelColor=black&logo=discord&logoColor=white
+[discord]: https://img.shields.io/badge/Discord-community-5865F2?style=flat-square&labelColor=black&logo=discord&logoColor=white
 [discord-link]: https://discord.gg/PB48nVT9Ze
 [instagram]: https://img.shields.io/badge/Instagram-kcuu.lab-E4405F?style=flat-square&labelColor=black&logo=instagram&logoColor=white
 [instagram-link]: https://www.instagram.com/kcuu.lab/
@@ -298,5 +294,5 @@ Outras ferramentas em [github.com/KCUuLAB](https://github.com/KCUuLAB) e os víd
 [youtube-link]: https://www.youtube.com/@KCUuLab
 [loja]: https://img.shields.io/badge/Loja-Whop-FA4616?style=flat-square&labelColor=black
 [loja-link]: https://whop.com/kcu-services/
-[licenca]: https://img.shields.io/badge/licença-PolyForm_NC_1.0-E2B04A?style=flat-square&labelColor=black
-[commit]: https://img.shields.io/github/last-commit/KCUuLAB/kcu-window?style=flat-square&labelColor=black&color=E2B04A&label=atualizado
+[licenca]: https://img.shields.io/badge/licence-PolyForm_NC_1.0-E2B04A?style=flat-square&labelColor=black
+[commit]: https://img.shields.io/github/last-commit/KCUuLAB/kcu-window?style=flat-square&labelColor=black&color=E2B04A&label=updated
