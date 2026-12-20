@@ -18,7 +18,7 @@
 <summary><kbd>Contents</kbd></summary>
 
 - [How it works](#how-it-works)
-- [How we use it](#how-we-use-it)
+- [Ways to use it](#ways-to-use-it)
 - [What it does](#what-it-does)
 - [Requirements](#requirements)
 - [Install](#install)
@@ -33,7 +33,7 @@
 
 </details>
 
-> **This is an idea, not a product.** It is how we open the apps on our PC on our phones. It is here for free for anyone who wants to take it and adapt it to their own setup. No support and no warranty.
+> **This is an idea, not a product.** It is a way to open your PC's apps on your phone. It is here for free for anyone who wants to take it and adapt it to their own setup. No support and no warranty.
 
 Open **one app from your Windows PC in the browser**, without a remote desktop: the page shows only that app's window, and you use the app with mouse, keyboard or touch, from your phone or from another computer.
 
@@ -72,9 +72,9 @@ flowchart LR
 
 Each page shows **one** app. You close the tab and the app closes by itself after a few seconds.
 
-## How we use it
+## Ways to use it
 
-On our [home page](https://github.com/KCUuLAB/kcu-stack/blob/main/docs/apps.md) there is a "PC Apps" group with one card per app. One tap on the phone and the app opens on the work PC and appears on the phone's screen.
+Save each app as a bookmark or shortcut on your phone, or add one card per app to a home page such as [Homepage](https://gethomepage.dev). One tap and the app opens on the PC and appears on the phone's screen.
 
 ```mermaid
 flowchart LR
@@ -90,7 +90,7 @@ flowchart LR
 - **[Voice Studio](https://github.com/debpalash/VoiceStudio), [Kdenlive](https://kdenlive.org) and [ArtCraft](https://github.com/storytold/artcraft):** AI voices, editing and images.
 - **[LM Studio](https://lmstudio.ai):** try local models.
 - **[Obsidian](https://obsidian.md):** the notes.
-- **PC screen (`/?app=ecra`):** the whole main monitor, for when you need more than one app. It sits next to [Chrome Remote Desktop](https://remotedesktop.google.com), which we only use when it is really needed.
+- **PC screen (`/?app=ecra`):** the whole main monitor, for when you need more than one app. It sits next to [Chrome Remote Desktop](https://remotedesktop.google.com), for when you need more.
 
 ## What it does
 
@@ -103,7 +103,7 @@ flowchart LR
 - **Files.** Drag files onto the page (or use the Files (Ficheiros) → Send (Enviar) button) and they land in the PC's Downloads. The same panel shows the files from the PC's Downloads and Desktop; tap one to download it. The key goes in a header, and each download uses a one-time password that lasts 2 minutes.
 - **Your device's camera in the app.** With [OBS Studio](https://obsproject.com) installed on the PC (it does not need to be open), the camera button sends the phone's or laptop's camera to the "OBS Virtual Camera": in the app (Chrome, Teams, Zoom, Discord…) choose that webcam. Turn the camera on in the page **before** you choose it in the app. Tap the preview to switch between the front and the back camera. `"camara": false` in the config hides the button.
 - **Customisable page.** The page shows the app's real icon and an FPS counter. A side panel lets you change the colour, the background, the window fit and the quality. The choices are saved on each device.
-- **Requests for a PC dashboard.** No page, for another program (we use our own home PC dashboard). All of them need the key in the `x-chave` header and an address in `permitidos`:
+- **Requests for a PC dashboard.** No page, for another program (for example [kcu-painel-pcs](https://github.com/KCUuLAB/kcu-painel-pcs)). All of them need the key in the `x-chave` header and an address in `permitidos`:
   - `GET /miniatura?w=480`: JPEG image of the main monitor, taken on the spot (160 to 1920 px wide).
   - `GET /estado`: CPU, memory, uptime, C: drive, NVIDIA graphics card (temperature and usage, through `nvidia-smi`) and the network card the internet goes through (type, speed and traffic).
   - `POST /desligar` and `POST /reiniciar` (in 30 s), `POST /cancelar-desligar`, `POST /suspender` and `POST /bloquear`.
