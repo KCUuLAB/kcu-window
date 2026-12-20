@@ -33,7 +33,7 @@
 
 </details>
 
-> **This is an idea, not a product.** It is a way to open your PC's apps on your phone. It is here for free for anyone who wants to take it and adapt it to their own setup. No support and no warranty.
+> **Your PC's apps, in your phone's browser.** Free for personal use. No support and no warranty.
 
 Open **one app from your Windows PC in the browser**, without a remote desktop: the page shows only that app's window, and you use the app with mouse, keyboard or touch, from your phone or from another computer.
 
@@ -127,7 +127,7 @@ flowchart LR
 
 ## Install
 
-**The easy way:** download the ready-made `.exe` from the [latest release](https://github.com/KCUuLAB/kcu-window/releases/latest), extract the zip and follow the `LEIA-ME.txt`. The `.exe` is not signed, so Windows SmartScreen may warn you: *More info* → *Run anyway*.
+**The easy way:** download the `.zip` from the [latest release](https://github.com/KCUuLAB/kcu-window/releases/latest), extract it and follow the `LEIA-ME.txt` inside (in Portuguese). The `.exe` is not signed, so Windows SmartScreen may warn you: *More info* → *Run anyway*.
 
 **Or build it yourself.** The program is called `kcu-janelas.exe` (the original name, in Portuguese).
 

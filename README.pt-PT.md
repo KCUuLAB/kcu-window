@@ -33,7 +33,7 @@
 
 </details>
 
-> **Isto é uma ideia, não um produto.** É uma forma de abrires as apps do teu PC no telemóvel. Está aqui de graça para quem quiser pegar e adaptar ao seu. Sem suporte e sem garantias.
+> **As apps do teu PC, no browser do telemóvel.** Grátis para uso pessoal. Sem suporte e sem garantias.
 
 Abre **uma app do teu PC Windows no browser**, sem ambiente de trabalho remoto: a página mostra só a janela dessa app, e tu usas a app com rato, teclado ou toque, do telemóvel ou de outro computador.
 
@@ -127,7 +127,7 @@ flowchart LR
 
 ## Instalar
 
-**O mais fácil:** descarrega o `.exe` pronto na [última versão](https://github.com/KCUuLAB/kcu-window/releases/latest), extrai o zip e segue o `LEIA-ME.txt`. O `.exe` não está assinado, por isso o Windows SmartScreen pode avisar: *Mais informações* → *Executar mesmo assim*.
+**O mais fácil:** descarrega o `.zip` da [última versão](https://github.com/KCUuLAB/kcu-window/releases/latest), extrai-o e segue o `LEIA-ME.txt` que vem lá dentro. O `.exe` não está assinado, por isso o Windows SmartScreen pode avisar: *Mais informações* → *Executar mesmo assim*.
 
 **Ou compila tu.** O programa chama-se `kcu-janelas.exe` (o nome original, em português).
 
